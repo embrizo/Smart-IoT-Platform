@@ -1,7 +1,7 @@
 // หน้าดังบอร์ดของเซนเซอร์ตัวเดียว — ผูก Overview/Analysis/Heatmap/Alerts เข้ากับ readings จาก API
-import { Upload } from 'lucide-react';
+import { AlertCircle, Upload } from 'lucide-react';
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 
 import BackButton from '../components/BackButton';
 import Breadcrumb from '../components/Breadcrumb';
@@ -26,9 +26,49 @@ function DashboardTabs({ sensorId }) {
   const hasData = Boolean(stats);
 
   if (loading) {
-    return <div style={{ padding: 24, color: 'var(--color-text-3)' }}>Loading readings…</div>;
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {/* skeleton แท็บบาร์ */}
+        <div style={{ display: 'flex', gap: 6, borderBottom: '1px solid var(--color-border)', paddingBottom: 8 }}>
+          {[80, 130, 100, 70].map((w, i) => (
+            <div key={i} className="skeleton" style={{ height: 28, width: w, borderRadius: 6 }} />
+          ))}
+        </div>
+        {/* skeleton KPI cards */}
+        <div className="kpi-grid">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="glass-card" style={{ padding: 20 }}>
+              <div className="skeleton" style={{ height: 12, width: '50%', marginBottom: 8 }} />
+              <div className="skeleton" style={{ height: 28, width: '70%', marginBottom: 6 }} />
+              <div className="skeleton" style={{ height: 10, width: '30%' }} />
+            </div>
+          ))}
+        </div>
+        {/* skeleton chart */}
+        <div className="glass-card" style={{ padding: 20 }}>
+          <div className="skeleton" style={{ height: 14, width: '30%', marginBottom: 16 }} />
+          <div className="skeleton" style={{ height: 200, width: '100%' }} />
+        </div>
+      </div>
+    );
   }
+
   if (error) {
+    const is404 = error.status === 404;
+    if (is404) {
+      return (
+        <div className="glass-card" style={{ padding: 40, textAlign: 'center' }}>
+          <AlertCircle size={40} style={{ color: 'var(--color-text-3)', marginBottom: 12 }} />
+          <h3 style={{ margin: '0 0 8px' }}>Sensor Not Found</h3>
+          <p style={{ color: 'var(--color-text-2)', fontSize: 'var(--text-sm)', margin: '0 0 16px' }}>
+            This sensor may have been deleted or the URL is incorrect.
+          </p>
+          <Link to="/" className="btn btn-primary" style={{ textDecoration: 'none' }}>
+            Back to Home
+          </Link>
+        </div>
+      );
+    }
     return (
       <div className="glass-card card-glow-red" style={{ padding: 24, color: 'var(--color-red-light)' }}>
         Error loading sensor data: {error.message}

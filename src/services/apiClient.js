@@ -3,6 +3,10 @@
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
+// callback สำหรับ toast — ตั้งจาก ToastProvider ตอน mount
+let _errorHandler = null;
+export function setErrorHandler(fn) { _errorHandler = fn; }
+
 // ทำ error เป็น object เดียวกันตลอด — มี status, message, body ให้ frontend จัดการง่าย
 class ApiError extends Error {
   constructor(message, status, body) {
@@ -28,7 +32,9 @@ async function request(method, path, body) {
     res = await fetch(`${BASE_URL}${path}`, opts);
   } catch (netErr) {
     // fetch โยน error ก็ต่อเมื่อเชื่อมต่อไม่ได้จริง ๆ (backend ล่ม/CORS block)
-    throw new ApiError(`Network error: ${netErr.message}`, 0, null);
+    const err = new ApiError(`Network error: ${netErr.message}`, 0, null);
+    if (_errorHandler) _errorHandler(err);
+    throw err;
   }
 
   if (!res.ok) {
@@ -37,7 +43,9 @@ async function request(method, path, body) {
     try { errBody = await res.json(); } catch { errBody = await res.text().catch(() => null); }
     const detail = errBody?.detail ?? errBody ?? res.statusText;
     const msg = typeof detail === 'string' ? detail : JSON.stringify(detail);
-    throw new ApiError(msg, res.status, errBody);
+    const err = new ApiError(msg, res.status, errBody);
+    if (_errorHandler) _errorHandler(err);
+    throw err;
   }
 
   // 204 No Content (เช่น DELETE) — ไม่มี body ให้ parse
@@ -51,14 +59,18 @@ async function requestForm(method, path, formData) {
   try {
     res = await fetch(`${BASE_URL}${path}`, { method, body: formData });
   } catch (netErr) {
-    throw new ApiError(`Network error: ${netErr.message}`, 0, null);
+    const err = new ApiError(`Network error: ${netErr.message}`, 0, null);
+    if (_errorHandler) _errorHandler(err);
+    throw err;
   }
   if (!res.ok) {
     let errBody = null;
     try { errBody = await res.json(); } catch { errBody = await res.text().catch(() => null); }
     const detail = errBody?.detail ?? errBody ?? res.statusText;
     const msg = typeof detail === 'string' ? detail : JSON.stringify(detail);
-    throw new ApiError(msg, res.status, errBody);
+    const err = new ApiError(msg, res.status, errBody);
+    if (_errorHandler) _errorHandler(err);
+    throw err;
   }
   if (res.status === 204) return null;
   return res.json();

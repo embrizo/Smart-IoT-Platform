@@ -3,13 +3,16 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 
 import App from './App.jsx';
+import { ToastProvider } from './context/ToastContext';
 import './index.css';
 
-// ห่อ App ด้วย BrowserRouter — ใช้ history API มาตรฐาน ไม่ต้องมี # hash
+// ห่อ App ด้วย BrowserRouter + ToastProvider — toast ครอบทุกหน้า
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
-      <App />
+      <ToastProvider>
+        <App />
+      </ToastProvider>
     </BrowserRouter>
   </React.StrictMode>,
 );

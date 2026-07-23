@@ -247,3 +247,35 @@ first per instruction and added a cross-reference note at the top of this file s
 that agent changed (rebranding to "Smart IoT Platform", `Cpu` icon, `SYSTEM_ARCHITECTURE.md`).
 Added this Session Log section, which will be appended to (not rewritten) after future work in
 this repo.
+
+### 2026-07-23 — Phase 7: Polish
+Five tasks completed:
+
+1. **Loading skeletons** — replaced "Loading…" text in `HierarchyList` with animated skeleton card
+   placeholders (4 glass-cards with shimmer). Dashboard loading state (`SensorDashboardPage`) now
+   shows skeleton tab bar + KPI grid + chart area instead of plain text. Fixed `.skeleton` CSS to
+   use theme-aware variables (`--color-skeleton`, `--color-skeleton-shimmer`) so the shimmer renders
+   correctly in both light and dark modes.
+
+2. **Empty states with CTA** — the empty-state card in `HierarchyList` now includes a prominent
+   "+ Add" button (same label as the top-right button) so new users have an obvious call to action.
+
+3. **Error toasts** — new `ToastContext` (`src/context/ToastContext.jsx`) provides `addToast()`
+   globally. Wired into `apiClient.js` via a `setErrorHandler` callback (bridge in `App.jsx`).
+   Any API error auto-shows a toast at the top-right corner that auto-dismisses after 5 seconds.
+   Inline error displays in `EntityModal` and `ConfirmDialog` remain as-is for local context.
+
+4. **404 handling** — new `NotFoundPage` (`src/pages/NotFoundPage.jsx`) with a "Back to Home"
+   link, replaces the old catch-all route that silently rendered `CustomersPage`. Sensor-specific
+   404: `SensorDashboardPage` now detects `error.status === 404` and renders a "Sensor Not Found"
+   card with explanation + home link, instead of a generic red error message.
+
+5. **`.gitignore` + README** — added `*.local` to `.gitignore`. Rewrote `README.md` from the Vite
+   boilerplate to proper project docs: tech stack, prerequisites, setup instructions for both
+   backend and frontend, data hierarchy, CSV ingest, AI assistant, project structure, and Windows
+   known issues.
+
+Files created: `src/context/ToastContext.jsx`, `src/pages/NotFoundPage.jsx`.
+Files edited: `src/services/apiClient.js`, `src/components/HierarchyList.jsx`,
+`src/pages/SensorDashboardPage.jsx`, `src/App.jsx`, `src/main.jsx`, `src/index.css`,
+`.gitignore`, `README.md`.

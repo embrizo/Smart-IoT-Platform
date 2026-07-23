@@ -24,7 +24,20 @@ export default function HierarchyList({
         </button>
       </div>
 
-      {loading && <div style={{ color: 'var(--color-text-3)' }}>Loading…</div>}
+      {loading && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="glass-card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div className="skeleton" style={{ height: 18, width: '60%' }} />
+              <div className="skeleton" style={{ height: 12, width: '40%' }} />
+              <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
+                <div className="skeleton" style={{ height: 24, width: 24, borderRadius: 6 }} />
+                <div className="skeleton" style={{ height: 24, width: 24, borderRadius: 6 }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       {error && (
         <div className="glass-card card-glow-red" style={{ padding: 16, color: 'var(--color-red-light)' }}>
           Error: {error.message}
@@ -32,12 +45,17 @@ export default function HierarchyList({
       )}
 
       {!loading && !error && items.length === 0 && (
-        <div className="glass-card" style={{ padding: 24, textAlign: 'center' }}>
+        <div className="glass-card" style={{ padding: 32, textAlign: 'center' }}>
           <div style={{ fontSize: 'var(--text-lg)', color: 'var(--color-text-2)', marginBottom: 4 }}>
             {emptyLabel}
           </div>
           {emptyHint && (
             <div style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-3)' }}>{emptyHint}</div>
+          )}
+          {onAdd && (
+            <button className="btn btn-primary" onClick={onAdd} style={{ marginTop: 16 }}>
+              <Plus size={14} /> {addLabel}
+            </button>
           )}
         </div>
       )}

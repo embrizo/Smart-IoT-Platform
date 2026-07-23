@@ -147,15 +147,13 @@ npm run dev            # Vite on 5173, VITE_API_BASE_URL=http://localhost:8000
 
 ---
 
-## Phase 7 — Polish (est. 1 day)
+## Phase 7 — Polish (est. 1 day) ✅
 
-- Loading skeletons on list pages and dashboard; empty states with "+ Add" CTA.
-- Error toasts from `apiClient` failures (single toast component).
-- 404 route + "sensor not found" handling.
-- Restore `.gitignore` (node_modules, dist, .env, `__pycache__/`, `*.local`) — it was
-  deleted along with the Netlify config and `dist/`+`node_modules/` are currently
-  untracked-but-visible.
-- `README.md` rewrite: run instructions for both halves.
+- ✅ Loading skeletons on list pages and dashboard; empty states with "+ Add" CTA.
+- ✅ Error toasts from `apiClient` failures (single toast component).
+- ✅ 404 route + "sensor not found" handling.
+- ✅ `.gitignore` restored (node_modules, dist, .env, `__pycache__/`, `*.local`).
+- ✅ `README.md` rewrite: run instructions for both halves.
 
 ---
 
