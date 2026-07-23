@@ -1,10 +1,11 @@
-import { useData } from '../context/DataContext';
+import { useData } from '../context/SensorDataContext';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, ReferenceLine, Area, AreaChart, Legend, Brush
 } from 'recharts';
 import { useMemo, useState } from 'react';
-import { Thermometer, TrendingUp, TrendingDown, AlertTriangle, Calendar, Download } from 'lucide-react';
+import { AlertTriangle, Calendar, Cpu, Download, TrendingDown, TrendingUp } from 'lucide-react';
+import { bangkokDateTimeStr, bangkokShortDateStr } from '../lib/bangkokTime';
 
 const statusColor = (s) => {
   if (s === 'HIGH') return 'var(--color-red)';
@@ -17,7 +18,7 @@ const CustomTooltip = ({ active, payload, label }) => {
   const d = payload[0]?.payload;
   return (
     <div style={{ background: 'var(--color-bg-2)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: 'var(--space-3)', minWidth: 180 }}>
-      <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-3)', marginBottom: 4 }}>{d?.timestamp?.toLocaleString('en-GB')}</div>
+      <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-3)', marginBottom: 4 }}>{d?.timestamp && bangkokDateTimeStr(d.timestamp)}</div>
       <div style={{ fontSize: 'var(--text-lg)', fontWeight: 700, color: 'var(--color-cyan)' }}>{d?.temp?.toFixed(2)} °C</div>
       <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
         <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-red)' }}>H: {d?.high}</span>
@@ -29,7 +30,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 };
 
 export default function OverviewPage() {
-  const { parsedRows, stats, fileName } = useData();
+  const { parsedRows, stats, sensor } = useData();
   const [dayFilter, setDayFilter] = useState('all');
 
   // Get unique days
@@ -99,13 +100,13 @@ export default function OverviewPage() {
         <div style={{ paddingTop: 'var(--space-6)', marginBottom: 'var(--space-6)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-4)' }}>
           <div>
             <div className="eyebrow" style={{ marginBottom: 'var(--space-2)' }}>
-              <Thermometer size={12} /> Supply Fan K — Temperature Overview
+              <Cpu size={12} /> {sensor?.name} — Overview
             </div>
             <h1 style={{ fontSize: 'var(--text-2xl)', fontWeight: 800, letterSpacing: '-0.02em' }}>
               Overview Dashboard
             </h1>
             <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-3)', marginTop: 4 }}>
-              {stats.dateStart?.toLocaleDateString('en-GB')} → {stats.dateEnd?.toLocaleDateString('en-GB')} · {stats.count.toLocaleString()} records
+              {stats.dateStart && bangkokShortDateStr(stats.dateStart)} → {stats.dateEnd && bangkokShortDateStr(stats.dateEnd)} · {stats.count.toLocaleString()} records
             </div>
           </div>
 
@@ -125,7 +126,7 @@ export default function OverviewPage() {
         <div className="kpi-grid" style={{ marginBottom: 'var(--space-6)' }}>
           {[
             {
-              label: 'Current Temperature', icon: <Thermometer size={14} />,
+              label: 'Current Reading', icon: <Cpu size={14} />,
               value: stats.lastTemp?.toFixed(1), unit: '°C',
               color: 'cyan', glowClass: 'card-glow-cyan',
               sub: `Status: ${stats.lastStatus}`,
@@ -207,7 +208,7 @@ export default function OverviewPage() {
                 scale="time"
                 type="number"
                 domain={['dataMin', 'dataMax']}
-                tickFormatter={(ts) => new Date(ts).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
+                tickFormatter={(ts) => bangkokShortDateStr(new Date(ts))}
                 stroke="var(--color-text-3)"
                 tick={{ fontSize: 11, fill: 'var(--color-text-3)' }}
                 tickCount={8}
@@ -223,7 +224,7 @@ export default function OverviewPage() {
               <ReferenceLine y={currentHigh} stroke="var(--color-red)" strokeDasharray="5 5" strokeOpacity={0.7} label={{ value: `H: ${currentHigh}°`, fill: 'var(--color-red)', fontSize: 10, position: 'right' }} />
               <ReferenceLine y={currentLow} stroke="var(--color-blue-light)" strokeDasharray="5 5" strokeOpacity={0.7} label={{ value: `L: ${currentLow}°`, fill: 'var(--color-blue-light)', fontSize: 10, position: 'right' }} />
               <Area type="monotone" dataKey="temp" stroke="var(--color-cyan)" strokeWidth={1.5} fill="url(#tempGradient)" dot={false} activeDot={{ r: 4, fill: 'var(--color-cyan)', stroke: '#fff', strokeWidth: 2 }} />
-              <Brush dataKey="ts" height={24} stroke="var(--color-border)" fill="var(--color-bg-2)" travellerWidth={6} tickFormatter={(ts) => new Date(ts).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })} />
+              <Brush dataKey="ts" height={24} stroke="var(--color-border)" fill="var(--color-bg-2)" travellerWidth={6} tickFormatter={(ts) => bangkokShortDateStr(new Date(ts))} />
             </AreaChart>
           </ResponsiveContainer>
         </div>

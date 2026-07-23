@@ -1,4 +1,4 @@
-import { useData } from '../context/DataContext';
+import { useData } from '../context/SensorDataContext';
 import { useMemo } from 'react';
 import { Flame } from 'lucide-react';
 

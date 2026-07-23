@@ -1,44 +1,35 @@
-import { useState } from 'react';
-import { DataProvider, useData } from './context/DataContext';
+// route shell — ทุก path ผูกกับหน้าในลำดับชั้น
+// SensorDashboardPage เป็น placeholder ที่จะเชื่อมกับหน้า chart ใน Phase 4
+import { Route, Routes } from 'react-router-dom';
+
+import AssistantPanel from './components/AssistantPanel';
 import Navbar from './components/Navbar';
-import UploadPage from './pages/UploadPage';
-import OverviewPage from './pages/OverviewPage';
-import AnalysisPage from './pages/AnalysisPage';
-import HeatmapPage from './pages/HeatmapPage';
-import AlertsPage from './pages/AlertsPage';
-
-function AppContent() {
-  const { stats } = useData();
-  const hasData = Boolean(stats);
-  const [page, setPage] = useState('upload');
-
-  const handleUploaded = () => {
-    if (stats) setPage('overview');
-  };
-
-  const renderPage = () => {
-    switch (page) {
-      case 'upload':   return <UploadPage onUploaded={() => setPage('overview')} />;
-      case 'overview': return <OverviewPage />;
-      case 'analysis': return <AnalysisPage />;
-      case 'heatmap':  return <HeatmapPage />;
-      case 'alerts':   return <AlertsPage />;
-      default:         return <UploadPage onUploaded={() => setPage('overview')} />;
-    }
-  };
-
-  return (
-    <>
-      <Navbar activePage={page} setActivePage={setPage} hasData={hasData} />
-      {renderPage()}
-    </>
-  );
-}
+import CustomersPage from './pages/CustomersPage';
+import FactoriesPage from './pages/FactoriesPage';
+import LinesPage from './pages/LinesPage';
+import MachinesPage from './pages/MachinesPage';
+import SensorDashboardPage from './pages/SensorDashboardPage';
+import SensorsPage from './pages/SensorsPage';
 
 export default function App() {
   return (
-    <DataProvider>
-      <AppContent />
-    </DataProvider>
+    <>
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<CustomersPage />} />
+        <Route path="/c/:customerId" element={<FactoriesPage />} />
+        <Route path="/c/:customerId/f/:factoryId" element={<LinesPage />} />
+        <Route path="/c/:customerId/f/:factoryId/l/:lineId" element={<MachinesPage />} />
+        <Route path="/c/:customerId/f/:factoryId/l/:lineId/m/:machineId" element={<SensorsPage />} />
+        <Route
+          path="/c/:customerId/f/:factoryId/l/:lineId/m/:machineId/s/:sensorId"
+          element={<SensorDashboardPage />}
+        />
+        {/* fallback ให้ URL แปลก ๆ กลับไปหน้าแรก */}
+        <Route path="*" element={<CustomersPage />} />
+      </Routes>
+      {/* แผงแชท AI assistant — ลอยอยู่ทุกหน้า, scope มาจาก useParams() ของ route ปัจจุบัน */}
+      <AssistantPanel />
+    </>
   );
 }

@@ -1,7 +1,10 @@
-import { Thermometer, Upload, Moon, Sun } from 'lucide-react';
-import { useState, useEffect } from 'react';
+// Navbar สำหรับ Phase 3 — โลโก้ + toggle theme
+// tab ของหน้าดังบอร์ด (Overview/Analysis/…) จะย้ายไปอยู่ใน SensorDashboard เอง (Phase 4)
+import { Cpu, Moon, Sun } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 
-export default function Navbar({ activePage, setActivePage, hasData }) {
+export default function Navbar() {
   const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
@@ -9,7 +12,6 @@ export default function Navbar({ activePage, setActivePage, hasData }) {
     const stored = localStorage.getItem('theme');
     const system = window.matchMedia('(prefers-color-scheme: dark)').matches;
     const initialDark = stored ? stored === 'dark' : system;
-    
     if (initialDark) {
       root.classList.add('dark');
       setIsDark(true);
@@ -26,76 +28,33 @@ export default function Navbar({ activePage, setActivePage, hasData }) {
     localStorage.setItem('theme', nowDark ? 'dark' : 'light');
   };
 
-  const pages = [
-    { id: 'upload', label: 'Upload Data' },
-    { id: 'overview', label: 'Overview', disabled: !hasData },
-    { id: 'analysis', label: 'Temperature Analysis', disabled: !hasData },
-    { id: 'heatmap', label: 'Heat Pattern', disabled: !hasData },
-    { id: 'alerts', label: 'Alerts', disabled: !hasData },
-  ];
-
   return (
     <nav className="navbar" role="navigation" aria-label="Main navigation">
       <div className="navbar-inner">
-        {/* Logo */}
-        <a href="#" className="navbar-logo" id="navbar-logo" onClick={(e) => e.preventDefault()}>
+        {/* โลโก้ + ชื่อแอป — คลิกกลับหน้า Customers */}
+        <Link to="/" className="navbar-logo" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center' }}>
           <div className="navbar-logo-icon">
-            <Thermometer size={18} color="#fff" />
+            <Cpu size={18} color="#fff" />
           </div>
-          <span>
-            DEMO <span style={{ color: 'var(--color-cyan)' }}>Temperature</span>
-          </span>
-          <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-3)', fontWeight: 400 }}>
-            Monitor
-          </span>
-        </a>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', lineHeight: 1.2 }}>
+            <span style={{ fontSize: 'var(--text-base)', fontWeight: 700, color: 'var(--color-text)' }}>
+              Smart <span style={{ color: 'var(--color-cyan)' }}>IoT Platform</span>
+            </span>
+            <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-3)', fontWeight: 400, marginTop: '2px', lineHeight: 1 }}>
+              Multi-tenant
+            </span>
+          </div>
+        </Link>
 
-        {/* Nav Links */}
-        <ul className="navbar-links" role="list">
-          {pages.map((page) => (
-            <li key={page.id}>
-              <button
-                id={`nav-${page.id}`}
-                className={`navbar-link ${activePage === page.id ? 'active' : ''}`}
-                onClick={() => !page.disabled && setActivePage(page.id)}
-                disabled={page.disabled}
-                style={{ opacity: page.disabled ? 0.4 : 1, cursor: page.disabled ? 'not-allowed' : 'pointer' }}
-                title={page.disabled ? 'Upload data first' : ''}
-              >
-                {page.label}
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        {/* Actions */}
-        <div className="navbar-actions">
-          <button 
-            className="btn btn-ghost btn-sm" 
-            onClick={toggleTheme} 
+        <div className="navbar-actions" style={{ marginLeft: 'auto' }}>
+          <button
+            className="btn btn-ghost btn-sm"
+            onClick={toggleTheme}
             title="Toggle Light/Dark Theme"
             style={{ padding: '6px 8px' }}
           >
             {isDark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-
-          {hasData && (
-            <button
-              id="nav-upload-btn"
-              className="btn btn-ghost btn-sm"
-              onClick={() => setActivePage('upload')}
-              title="Upload new file"
-            >
-              <Upload size={14} />
-              Upload
-            </button>
-          )}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 8 }}>
-            <div style={{ width: 8, height: 8, borderRadius: '50%', background: hasData ? 'var(--color-green)' : 'var(--color-text-3)', animation: hasData ? 'pulse-dot 1.6s ease-in-out infinite' : 'none' }} />
-            <span style={{ fontSize: 'var(--text-xs)', color: hasData ? 'var(--color-green)' : 'var(--color-text-3)', fontWeight: 600 }}>
-              {hasData ? 'Live' : 'No Data'}
-            </span>
-          </div>
         </div>
       </div>
     </nav>

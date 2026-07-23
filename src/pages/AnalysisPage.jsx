@@ -1,11 +1,12 @@
-import { useData } from '../context/DataContext';
+import { useData } from '../context/SensorDataContext';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, ReferenceLine, Brush, ReferenceArea,
   ScatterChart, Scatter, ZAxis, BarChart, Bar, Cell
 } from 'recharts';
 import { useMemo, useState } from 'react';
-import { Thermometer, TrendingUp } from 'lucide-react';
+import { Cpu, TrendingUp } from 'lucide-react';
+import { bangkokDateTimeStr, bangkokDateStr } from '../lib/bangkokTime';
 
 const CustomTooltip = ({ active, payload }) => {
   if (!active || !payload?.length) return null;
@@ -13,7 +14,7 @@ const CustomTooltip = ({ active, payload }) => {
   return (
     <div style={{ background: 'var(--color-bg-2)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: 'var(--space-3)', minWidth: 180 }}>
       <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-3)', marginBottom: 4 }}>
-        {d?.timestamp?.toLocaleString('en-GB')}
+        {d?.timestamp && bangkokDateTimeStr(d.timestamp)}
       </div>
       <div style={{ fontSize: 'var(--text-lg)', fontWeight: 700, color: 'var(--color-cyan)' }}>{d?.temp?.toFixed(2)} °C</div>
       <div style={{ display: 'flex', gap: 8, marginTop: 4, fontSize: 'var(--text-xs)' }}>
@@ -90,7 +91,7 @@ export default function AnalysisPage() {
         <div style={{ paddingTop: 'var(--space-6)', marginBottom: 'var(--space-6)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-4)' }}>
           <div>
             <div className="eyebrow" style={{ marginBottom: 'var(--space-2)' }}>
-              <Thermometer size={12} /> Deep-Dive Analysis
+              <Cpu size={12} /> Deep-Dive Analysis
             </div>
             <h1 style={{ fontSize: 'var(--text-2xl)', fontWeight: 800, letterSpacing: '-0.02em' }}>
               Temperature Analysis
@@ -123,7 +124,7 @@ export default function AnalysisPage() {
                 scale="time"
                 type="number"
                 domain={['dataMin', 'dataMax']}
-                tickFormatter={(ts) => new Date(ts).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                tickFormatter={(ts) => new Date(ts).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' })}
                 stroke="var(--color-text-3)"
                 tick={{ fontSize: 10, fill: 'var(--color-text-3)' }}
                 tickCount={6}
@@ -142,7 +143,7 @@ export default function AnalysisPage() {
               <ReferenceLine y={currentHigh} stroke="var(--color-red)" strokeDasharray="5 5" strokeOpacity={0.8} label={{ value: `HIGH ${currentHigh}°`, fill: 'var(--color-red)', fontSize: 10, position: 'insideTopRight' }} />
               <ReferenceLine y={currentLow} stroke="var(--color-blue-light)" strokeDasharray="5 5" strokeOpacity={0.8} label={{ value: `LOW ${currentLow}°`, fill: 'var(--color-blue-light)', fontSize: 10, position: 'insideBottomRight' }} />
               <Line type="monotone" dataKey="temp" stroke="var(--color-cyan)" strokeWidth={1.5} dot={false} activeDot={{ r: 4, fill: 'var(--color-cyan)' }} />
-              <Brush dataKey="ts" height={24} stroke="var(--color-border)" fill="var(--color-bg-2)" travellerWidth={6} tickFormatter={(ts) => new Date(ts).toLocaleDateString('en-GB')} />
+              <Brush dataKey="ts" height={24} stroke="var(--color-border)" fill="var(--color-bg-2)" travellerWidth={6} tickFormatter={(ts) => bangkokDateStr(new Date(ts))} />
             </LineChart>
           </ResponsiveContainer>
         </div>

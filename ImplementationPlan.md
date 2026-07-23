@@ -70,7 +70,7 @@ exist today (Overview / Analysis / Heat Pattern / Alerts).
                                       │
                                       ▼
                               ┌───────────────┐
-                              │      LLM      │  ← Claude (Anthropic API)
+                              │      LLM      │  ← Gemini (Google AI API)
                               │ (generate)    │
                               └───────────────┘
 ```
@@ -107,7 +107,7 @@ backend/
     agent/
       graph.py              # LangGraph state graph definition
       tools.py              # @tool functions: query_readings, get_stats, list_alerts…
-      llm.py                # LLM client (Claude via Anthropic API)
+      llm.py                # LLM client (Gemini via Google AI API)
     deps.py                 # shared dependencies (db session, auth placeholder)
   alembic/                  # migrations
   requirements.txt          # fastapi, uvicorn, sqlalchemy, alembic, psycopg,
@@ -122,9 +122,8 @@ backend/
 - **Pydantic** — request/response validation.
 - **pandas** — server-side CSV parsing on ingest.
 - **LangGraph + langchain-anthropic** — the agent + LLM binding.
-- **LLM: Claude (Anthropic API)** — recommend **`claude-sonnet-5`** for the agent's
-  reasoning/generation, and **`claude-haiku-4-5-20251001`** for cheap
-  classification/routing steps. Key stored server-side only (never in the frontend).
+- **LLM: Gemini (Google AI API)** — using **`gemini-3.1-flash-lite`** for the agent's
+  reasoning/generation. Key stored server-side only (never in the frontend).
 - **CORS** must allow the Netlify origin(s).
 
 ### 4.3 Deployment note
@@ -294,7 +293,7 @@ src/
   - `list_alerts(scope)` — HIGH/LOW events.
   - `list_hierarchy(scope)` — navigate customers→sensors.
   - (optional) `call_external_api(...)` — weather, maintenance system, etc.
-- Tool results are passed to the **LLM (Claude)** to generate the final answer/report.
+- Tool results are passed to the **LLM (Gemini)** to generate the final answer/report.
 - **Streaming:** stream tokens back over WebSocket/SSE so the UI shows progress.
 - **Safety:** LLM key lives only on the backend; agent tools are read-only by default
   (no destructive DB writes from the agent unless explicitly added later).

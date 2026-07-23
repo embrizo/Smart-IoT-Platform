@@ -1,6 +1,7 @@
-import { useData } from '../context/DataContext';
+import { useData } from '../context/SensorDataContext';
 import { useMemo, useState } from 'react';
 import { AlertTriangle, Download, Filter } from 'lucide-react';
+import { bangkokDateTimeStr } from '../lib/bangkokTime';
 
 const StatusBadge = ({ status }) => {
   const cls = status === 'HIGH' ? 'status-high' : status === 'LOW' ? 'status-low' : 'status-normal';
@@ -156,7 +157,7 @@ export default function AlertsPage() {
                     <tr key={row.idx}>
                       <td style={{ color: 'var(--color-text-3)', fontSize: 'var(--text-xs)' }}>{(page - 1) * PER_PAGE + i + 1}</td>
                       <td style={{ fontFamily: 'monospace', fontSize: 'var(--text-xs)', color: 'var(--color-text)' }}>
-                        {row.timestamp.toLocaleString('en-GB')}
+                        {bangkokDateTimeStr(row.timestamp)}
                       </td>
                       <td style={{ fontWeight: 700, color: row.status === 'HIGH' ? 'var(--color-red)' : row.status === 'LOW' ? 'var(--color-blue-light)' : 'var(--color-cyan)' }}>
                         {row.temp.toFixed(2)} °C
